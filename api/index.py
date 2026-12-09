@@ -35,7 +35,7 @@ class handler(BaseHTTPRequestHandler):
             return self.respond(503, {"message":"Reconstruction worker is not configured"})
         data = None
         if method == "POST":
-            # Optional deployment-wide gate. Public deployments require additional abuse protection.
+            # Required deployment-wide gate: without GENERATION_KEY no job can be created. Public deployments need more abuse protection.
             gate = os.getenv("GENERATION_KEY")
             if not gate or not hmac.compare_digest(self.headers.get("X-Generation-Key", "").encode(), gate.encode()):
                 return self.respond(403, {"message":"Generation requires a valid access key"})
