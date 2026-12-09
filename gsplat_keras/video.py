@@ -1,6 +1,7 @@
 from pathlib import Path
 import cv2
 
+
 def extract_frames(video_path, output_dir, every=8, max_frames=0, image_format="jpg"):
     if every < 1:
         raise ValueError("every must be >= 1")
