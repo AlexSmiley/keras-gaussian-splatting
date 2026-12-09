@@ -9,3 +9,4 @@ runs/
 .env.*
 !.env.example
 jobs/
+*.egg-info/
