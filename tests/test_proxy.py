@@ -1,4 +1,5 @@
 """The Vercel proxy has no ML dependencies; exercise it over a real local HTTP server."""
+
 import importlib.util
 import json
 import threading
@@ -9,7 +10,9 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-spec = importlib.util.spec_from_file_location("proxy", Path(__file__).resolve().parents[1] / "api" / "index.py")
+spec = importlib.util.spec_from_file_location(
+    "proxy", Path(__file__).resolve().parents[1] / "api" / "index.py"
+)
 proxy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(proxy)
 
@@ -48,4 +51,7 @@ def test_generation_needs_the_key(server):
     assert call(server + "?path=/jobs", "POST", body)[0] == 403
     assert call(server + "?path=/jobs", "POST", body, {"X-Generation-Key": "wrong"})[0] == 403
     # Correct key passes the gate and reaches the (unreachable) worker.
-    assert call(server + "?path=/jobs", "POST", body, {"X-Generation-Key": "generation-key-123"})[0] == 502
+    assert (
+        call(server + "?path=/jobs", "POST", body, {"X-Generation-Key": "generation-key-123"})[0]
+        == 502
+    )
