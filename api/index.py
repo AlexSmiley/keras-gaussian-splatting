@@ -1,4 +1,5 @@
 """Lightweight, authenticated upstream proxy; no ML imports."""
+import hmac
 import json
 import os
 import re
@@ -36,7 +37,7 @@ class handler(BaseHTTPRequestHandler):
         if method == "POST":
             # Optional deployment-wide gate. Public deployments require additional abuse protection.
             gate = os.getenv("GENERATION_KEY")
-            if not gate or self.headers.get("X-Generation-Key") != gate:
+            if not gate or not hmac.compare_digest(self.headers.get("X-Generation-Key", "").encode(), gate.encode()):
                 return self.respond(403, {"message":"Generation requires a valid access key"})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
